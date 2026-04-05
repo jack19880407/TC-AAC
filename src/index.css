@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #FF8C42;
+  --color-secondary: #4ECDC4;
+  --color-accent: #FF6B9D;
+  --color-success: #7CB342;
+  --color-background: #FFF9F0;
+  --color-card: #FDF6E3;
+  --color-text: #2D3436;
+  --color-text-secondary: #636E72;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'PingFang SC', 'Noto Sans SC', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #DDD;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #CCC;
+}
+
+/* 触摸友好的滚动 */
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+}
+
+/* 符号格动画 */
+.symbol-tile {
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.symbol-tile:active {
+  transform: scale(0.95);
+}
+
+.symbol-tile.selected {
+  animation: bounceSelect 0.3s ease-out;
+}
+
+@keyframes bounceSelect {
+  0% { transform: scale(0.95); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1.02); }
+}
+
+/* 按钮点击效果 */
+.btn-press:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 卡片悬浮效果 */
+.card-hover {
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* 进度环动画 */
+.progress-ring {
+  transition: stroke-dashoffset 0.5s ease-out;
+}
+
+/* 加载动画 */
+.loading-pulse {
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 成功闪烁 */
+.success-flash {
+  animation: successFlash 0.5s ease-out;
+}
+
+@keyframes successFlash {
+  0% { background-color: #7CB342; }
+  100% { background-color: transparent; }
+}
+
+/* 错误震动 */
+.error-shake {
+  animation: shake 0.4s ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* 页面切换动画 */
+.page-enter {
+  animation: fadeSlideIn 0.3s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* 分类标签滑动指示器 */
+.category-indicator {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 成就徽章动画 */
+.badge-unlock {
+  animation: badgeUnlock 0.6s ease-out;
+}
+
+@keyframes badgeUnlock {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  50% { transform: scale(1.2) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* 消息滑入动画 */
+.message-slide {
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  0% { transform: translateX(20px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* 星星闪烁 */
+.star-twinkle {
+  animation: twinkle 1.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+/* 无障碍 focus 样式 */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 禁用选择 */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 触摸友好最小目标 */
+.min-touch {
+  min-height: 44px;
+  min-width: 44px;
+}

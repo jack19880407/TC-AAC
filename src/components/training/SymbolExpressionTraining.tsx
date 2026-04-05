@@ -1,0 +1,176 @@
+import { useState } from 'react'
+import { symbols as allSymbols } from '../../data/symbols'
+import type { Symbol } from '../../types'
+import { useStore } from '../../stores/useStore'
+
+interface Question {
+  meaning: string
+  correctSymbol: Symbol
+  options: Symbol[]
+}
+
+// Generate questions for symbol expression training
+function generateQuestions(count: number = 5): Question[] {
+  const questions: Question[] = []
+  const shuffledSymbols = [...allSymbols].sort(() => Math.random() - 0.5).slice(0, count)
+  
+  for (const symbol of shuffledSymbols) {
+    const wrongOptions = allSymbols
+      .filter((s: Symbol) => s.id !== symbol.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+    
+    const options = [symbol, ...wrongOptions].sort(() => Math.random() - 0.5)
+    
+    questions.push({ meaning: symbol.label, correctSymbol: symbol, options })
+  }
+  
+  return questions
+}
+
+export default function SymbolExpressionTraining() {
+  const [questions] = useState<Question[]>(() => generateQuestions(5))
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [score, setScore] = useState(0)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [answered, setAnswered] = useState(false)
+  const [finished, setFinished] = useState(false)
+
+  const currentQuestion = questions[currentIndex]
+
+  const handleSelect = (symbol: Symbol) => {
+    if (answered) return
+    
+    setSelectedId(symbol.id)
+    setAnswered(true)
+    
+    if (symbol.id === currentQuestion.correctSymbol.id) {
+      setScore(s => s + 1)
+    }
+  }
+
+  const handleNext = () => {
+    if (currentIndex < questions.length - 1) {
+      setCurrentIndex(i => i + 1)
+      setSelectedId(null)
+      setAnswered(false)
+    } else {
+      setFinished(true)
+    }
+  }
+
+  const handleRestart = () => {
+    setCurrentIndex(0)
+    setScore(0)
+    setSelectedId(null)
+    setAnswered(false)
+    setFinished(false)
+  }
+
+  // Save training record when finished
+  const addTrainingRecord = useStore(state => state.addTrainingRecord)
+
+  if (finished) {
+    const percentage = Math.round((score / questions.length) * 100)
+    const emoji = percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '💪'
+
+    // Save record
+    addTrainingRecord({
+      id: Date.now().toString(),
+      userId: '',
+      taskType: 'expression',
+      taskId: 'symbol-expression',
+      score: percentage,
+      responseTime: 0,
+      completedAt: new Date()
+    })
+    
+    return (
+      <div className="flex flex-col items-center justify-center py-8">
+        <div className="text-6xl mb-4">{emoji}</div>
+        <h2 className="text-2xl font-bold text-text-primary mb-2">训练完成！</h2>
+        <p className="text-lg text-text-secondary mb-4">
+          正确率：{score}/{questions.length} ({percentage}%)
+        </p>
+        <div className="flex gap-4">
+          <button
+            onClick={handleRestart}
+            className="px-6 py-3 bg-primary text-white rounded-xl font-medium hover:bg-primary-dark transition-colors"
+          >
+            再来一次
+          </button>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-3 bg-white text-primary border-2 border-primary rounded-xl font-medium hover:bg-primary/10 transition-colors"
+          >
+            返回选择
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col items-center">
+      {/* Progress */}
+      <div className="w-full mb-6">
+        <div className="flex justify-between text-sm text-text-secondary mb-2">
+          <span>题目 {currentIndex + 1}/{questions.length}</span>
+          <span>得分：{score}</span>
+        </div>
+        <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div 
+            className="h-full bg-secondary transition-all duration-300"
+            style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Meaning to express */}
+      <div className="bg-white rounded-2xl p-6 shadow-soft mb-4 min-w-[200px] flex items-center justify-center">
+        <p className="text-2xl font-bold text-text-primary">{currentQuestion.meaning}</p>
+      </div>
+
+      <p className="text-lg text-text-secondary mb-6">选择对应的符号</p>
+
+      {/* Symbol options */}
+      <div className="grid grid-cols-2 gap-4 w-full max-w-md">
+        {currentQuestion.options.map((symbol) => {
+          let buttonClass = 'bg-white border-2 border-gray-200 hover:border-secondary hover:bg-secondary/5'
+          let imageClass = ''
+          
+          if (answered) {
+            if (symbol.id === currentQuestion.correctSymbol.id) {
+              buttonClass = 'bg-green-100 border-2 border-green-500'
+            } else if (symbol.id === selectedId) {
+              buttonClass = 'bg-red-100 border-2 border-red-500'
+              imageClass = 'opacity-50'
+            }
+          }
+          
+          return (
+            <button
+              key={symbol.id}
+              onClick={() => handleSelect(symbol)}
+              disabled={answered}
+              className={`p-4 rounded-xl transition-all flex flex-col items-center ${buttonClass}`}
+            >
+              <span className={`text-5xl ${imageClass}`}>{symbol.image}</span>
+              <span className="text-sm text-text-secondary mt-1">{symbol.label}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Next button */}
+      {answered && (
+        <button
+          onClick={handleNext}
+          className="mt-6 px-8 py-3 bg-secondary text-white rounded-xl font-medium hover:bg-secondary-dark transition-colors"
+        >
+          {currentIndex < questions.length - 1 ? '下一题' : '查看结果'}
+        </button>
+      )}
+    </div>
+  )
+}
